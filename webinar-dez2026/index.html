@@ -41,6 +41,8 @@ window.CN = {
   metaPixelId    : "460696430970324",
   ga4Id          : "G-93JM8N0GRX",
   gtmId          : "",
+  backupUrl      : "https://efltliqlguvjiwkklves.supabase.co/rest/v1/webinar_leads",   /* cópia de segurança dos leads */
+  backupKey      : "sb_publishable_W8XBJrsUjOLsvKnqp5i4nA_Z3bRI9qZ",
   thankYouUrl    : "",                          /* vazio = confirmação na própria página */
   eventName      : "Webinar ObesityWeek 01-12",
   eventStart     : "2026-12-01T19:30:00-03:00",
@@ -597,26 +599,40 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-betw
     };
     payload[C.rdCampoFormacao || 'cf_formacao_profissional'] = formacao;
 
-    if(!C.rdApiKey){
-      console.error('[CN] Chave de API do RD nao configurada.');
-      return fail('Inscrição indisponível no momento. Tente novamente em instantes.');
+    /* Envia para o RD e grava a cópia de segurança. A inscrição vale se pelo menos um dos dois receber. */
+    function comPrazo(url, opts, ms){
+      var ctl = ('AbortController' in window) ? new AbortController() : null;
+      if(ctl){ opts.signal = ctl.signal; setTimeout(function(){ ctl.abort(); }, ms); }
+      return fetch(url, opts);
     }
+    var rd = !C.rdApiKey ? Promise.resolve(false) :
+      comPrazo('https://api.rd.services/platform/conversions?api_key=' + encodeURIComponent(C.rdApiKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event_type: 'CONVERSION', event_family: 'CDP', payload: payload })
+      }, 9000).then(function(r){
+        if(!r.ok){ r.text().then(function(t){ console.error('[CN] RD respondeu', r.status, t); }); }
+        return r.ok;
+      }).catch(function(err){ console.error('[CN] Falha ao enviar para o RD:', err); return false; });
 
-    fetch('https://api.rd.services/platform/conversions?api_key=' + encodeURIComponent(C.rdApiKey), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event_type: 'CONVERSION', event_family: 'CDP', payload: payload })
-    })
-    .then(function(r){
-      if(r.ok){ sucesso(nome); return; }
-      return r.text().then(function(t){
-        console.error('[CN] RD respondeu', r.status, t);
-        fail('Não conseguimos concluir sua inscrição. Confira os dados e tente de novo.');
-      });
-    })
-    .catch(function(err){
-      console.error('[CN] Falha de rede ao enviar para o RD:', err);
-      fail('Não conseguimos concluir sua inscrição. Confira sua conexão e tente de novo.');
+    rd.then(function(rdOk){
+      if(!C.backupUrl || !C.backupKey) return { rd: rdOk, bk: false };
+      return comPrazo(C.backupUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': C.backupKey, 'Authorization': 'Bearer ' + C.backupKey, 'Prefer': 'return=minimal' },
+        body: JSON.stringify({
+          evento: C.rdIdentifier, nome: nome.slice(0,160), email: email.slice(0,200), telefone: fone, estado: uf, profissao: formacao,
+          utm_source: utm.utm_source || null, utm_medium: utm.utm_medium || null, utm_campaign: utm.utm_campaign || null,
+          utm_content: utm.utm_content || null, utm_term: utm.utm_term || null,
+          pagina: location.pathname.slice(0,300), rd_ok: rdOk
+        })
+      }, 9000).then(function(r){
+        if(!r.ok){ r.text().then(function(t){ console.error('[CN] Cópia de segurança respondeu', r.status, t); }); }
+        return { rd: rdOk, bk: r.ok };
+      }).catch(function(err){ console.error('[CN] Falha na cópia de segurança:', err); return { rd: rdOk, bk: false }; });
+    }).then(function(res){
+      if(res.rd || res.bk){ sucesso(nome); }
+      else { fail('Não conseguimos concluir sua inscrição. Confira sua conexão e tente de novo.'); }
     });
   });
 })();
