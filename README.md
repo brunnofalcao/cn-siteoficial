@@ -205,3 +205,12 @@ coach-nutricional-precisa-ser-nutricionista · coach-nutricional-pode-prescrever
 - Contagem usa `[data-cd="d|h|m|s"]` (vários relógios por página). Ao zerar, esconde relógios e troca a barra para "Black Week encerrada".
 - Em 01/12: reverter preços, links, textos, JSON-LD (priceValidUntil) e llms.txt para a condição pós Black Week, e subir `?v=` (hoje em v=8).
 - Página pós-compra: `/boas-vindas` (noindex). CTA principal para o grupo de WhatsApp dos Fundadores. Configurar na Hotmart como página de obrigado das ofertas `tlqjyupf` e `ntka92gh`. Não dispara Purchase (fica com o pixel da Hotmart); registra `cn_boas_vindas_view` e `cn_grupo_fundadores`.
+
+## Retorno à oferta pré-Black Week (11/12/2026 · v10)
+- Páginas, cn.css e cn.js voltaram ao estado de 08/10 (Turma de Fundadores: 12x R$ 134,14 ou R$ 1.297,00 · estudante 12x R$ 72,09 ou R$ 697,00 · links `off=op5bstjb` e `off=ntka92gh`, sem cupom).
+- Mantidos: /boas-vindas e /webinar-dez2026. Versão dos arquivos compartilhados subiu para `?v=9` para limpar o cache da Black Week.
+
+## Venda perpétua (11/12/2026 · v11)
+- Sem Turma de Fundadores, sem contagem, sem desconto. Preço cheio: profissional 12x R$ 206,54 ou R$ 1.997,00 (`off=tlqjyupf`); estudante 12x R$ 103,12 ou R$ 997,00 (`off=ntka92gh`). Conferir as parcelas no checkout da Hotmart.
+- Barra do topo virou faixa institucional (sem relógio). CTAs sem "vaga". Versão `?v=10`.
+- Pasta legada `certificacao/` (cupom FUNDADORES, "primeira turma") removida; /certificacao é servida por certificacao.html.
